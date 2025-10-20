@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmation - E-Commerce Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirmation-container {
+        background: white;
+        padding: 3rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .success-icon {
+        font-size: 5rem;
+        color: #27ae60;
+        margin-bottom: 1rem;
+    }
+
+    .order-details {
+        margin: 2rem 0;
+        text-align: left;
+    }
+
+    .detail-section {
+        margin: 2rem 0;
+        padding: 1.5rem;
+        background-color: #ecf0f1;
+        border-radius: 8px;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #bdc3c7;
+    }
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirmation-container">
+    <div class="success-icon">✓</div>
+    <h1>Order Placed Successfully!</h1>
+    <p>Thank you for your order. Your order ID is: <strong>{{ order.id }}</strong></p>
+
+    <div class="order-details">
+        <div class="detail-section">
+            <h3>Shipping Information</h3>
+            <div class="detail-row">
+                <span>Name:</span>
+                <span>{{ order.first_name }} {{ order.last_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span>Email:</span>
+                <span>{{ order.email }}</span>
+            </div>
+            <div class="detail-row">
+                <span>Phone:</span>
+                <span>{{ order.phone }}</span>
+            </div>
+            <div class="detail-row">
+                <span>Address:</span>
+                <span>{{ order.address }}, {{ order.city }}, {{ order.postal_code }}, {{ order.country }}</span>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h3>Order Items</h3>
+            {% for item in order_items %}
+                <div class="detail-row">
+                    <span>{{ item.product.name }} x {{ item.quantity }}</span>
+                    <span>${{ item.get_subtotal }}</span>
+                </div>
+            {% endfor %}
+            <div class="detail-row" style="font-weight: bold; font-size: 1.2rem; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #bdc3c7;">
+                <span>Total:</span>
+                <span>${{ order.total_amount }}</span>
+            </div>
+        </div>
+
+        <div class="detail-section">
+            <h3>Order Status</h3>
+            <p><strong>{{ order.get_status_display }}</strong></p>
+            <p>Order Date: {{ order.created_at|date:"F d, Y H:i" }}</p>
+        </div>
+    </div>
+
+    <a href="{% url 'shop:product_list' %}" class="btn" style="margin-right: 1rem;">Continue Shopping</a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'shop:order_list' %}" class="btn">View All Orders</a>
+    {% endif %}
+</div>
+{% endblock %}

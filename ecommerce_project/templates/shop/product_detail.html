@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - E-Commerce Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-detail {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .product-image-large {
+        width: 100%;
+        height: 400px;
+        background-color: #ecf0f1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        color: #7f8c8d;
+        font-size: 5rem;
+    }
+
+    .product-details h1 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        color: #2c3e50;
+    }
+
+    .product-category-tag {
+        display: inline-block;
+        background-color: #3498db;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+
+    .product-price-large {
+        font-size: 2.5rem;
+        color: #27ae60;
+        font-weight: bold;
+        margin: 1rem 0;
+    }
+
+    .product-description-full {
+        color: #555;
+        line-height: 1.8;
+        margin: 1.5rem 0;
+    }
+
+    .product-stock-info {
+        margin: 1.5rem 0;
+        padding: 1rem;
+        background-color: #ecf0f1;
+        border-radius: 4px;
+    }
+
+    .add-to-cart-form {
+        margin-top: 2rem;
+    }
+
+    .quantity-selector {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .quantity-selector label {
+        font-weight: bold;
+    }
+
+    .quantity-selector input {
+        width: 80px;
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 1rem;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-bottom: 1rem;
+        color: #3498db;
+        text-decoration: none;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .product-detail {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'shop:product_list' %}" class="back-link">← Back to Products</a>
+
+<div class="product-detail">
+    <div>
+        <div class="product-image-large">
+            {% if product.image_url %}
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">
+            {% else %}
+                📦
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="product-details">
+        <span class="product-category-tag">{{ product.category.name }}</span>
+        <h1>{{ product.name }}</h1>
+        <div class="product-price-large">${{ product.price }}</div>
+
+        <div class="product-description-full">
+            <h3>Description</h3>
+            <p>{{ product.description }}</p>
+        </div>
+
+        <div class="product-stock-info">
+            {% if product.stock > 0 %}
+                <strong>✓ In Stock</strong>
+                <p>{{ product.stock }} units available</p>
+            {% else %}
+                <strong style="color: #e74c3c;">✗ Out of Stock</strong>
+                <p>This item is currently unavailable</p>
+            {% endif %}
+        </div>
+
+        {% if product.stock > 0 %}
+            <form method="POST" action="{% url 'shop:add_to_cart' product.id %}" class="add-to-cart-form">
+                {% csrf_token %}
+                <div class="quantity-selector">
+                    <label for="quantity">Quantity:</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                </div>
+                <button type="submit" class="btn btn-success" style="width: 100%; padding: 1rem; font-size: 1.1rem;">
+                    Add to Cart
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
